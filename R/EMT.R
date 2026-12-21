@@ -74,7 +74,7 @@ function(observed, prob, size, groups, numEvents)
 
     eventProb <- apply(eventMat, 1, function(x) dmultinom(x, size = size, prob = prob))
     if(round(sum(eventProb), digits = 3) != 1) stop("Incorrect values for probabilities. \n This is a bug.")
-    p.value <- sum(eventProb[eventProb <= pObs + epsilon])
+    p.value <- sum(eventProb[eventProb <= pObs * (1 + epsilon)])
     
     head <- paste("\n Exact Multinomial Test\n\n")
     tab <- as.data.frame(cbind(numEvents, signif(pObs, digits = 6), signif(p.value, digits = 6)))
@@ -107,7 +107,7 @@ function(observed, prob, size, groups, numEvents)
     if(round(sum(eventProb), digits = 3) != 1) stop("Incorrect values for probabilities. \n This is a bug.")
     eventPandChi2 <- cbind(eventProb, eventChi2)
     
-    p.value <- sum(eventPandChi2[eventPandChi2[,2] + epsilon >= chi2Obs, 1])
+    p.value <- sum(eventPandChi2[eventPandChi2[,2] * (1 + epsilon) >= chi2Obs, 1])
     
     criticalValue <- eventPandChi2[eventPandChi2[,2] == chi2Obs, 1][1]; attr(criticalValue, "names") <- NULL
     
@@ -184,7 +184,7 @@ function(observed, prob, size, groups, numEvents)
     for (i in 1:loops) {
       res <- rmultinom(n = atOnce, size = size, prob = prob) 		
       chi2all <- apply(res, 2, function(x) chisqStat(x, expectedFreq))	
-      bigChis <- bigChis + sum(chi2all >= chi2Obs - epsilon) 
+      bigChis <- bigChis + sum(chi2all >= chi2Obs * (1 - epsilon))
       cat(" Number of withdrawals accomplished: ", prettyNum(i*atOnce, scientific = FALSE, big.mark = ","),"\n")
       flush.console()
     }
